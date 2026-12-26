@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Salon Booking</title>
+<script>
+/* ===================== EDIT ONLY THIS PART ===================== */
+const CONFIG = {
+  "salonName": "Your Salon",
+  "tagline": "Men's salon",
+  "whatsapp": "",
+  "syncUrl": "https://script.google.com/macros/s/AKfycbyTnmFvffVYvBHRkKlbzxS2CLtNnQDFTGyUL808tvDfo9H1YjWy6avTe3zDH7lJSaPHqw/exec",
+  "salonId": "mysalon",
+  "openTime": "10:00",
+  "closeTime": "21:00",
+  "slotMinutes": 30,
+  "closedDay": "Tuesday",
+  "services": [
+    {
+      "name": "Haircut",
+      "price": 150
+    },
+    {
+      "name": "Beard trim",
+      "price": 80
+    },
+    {
+      "name": "Shave",
+      "price": 70
+    },
+    {
+      "name": "Hair + Beard",
+      "price": 200
+    },
+    {
+      "name": "Head massage",
+      "price": 120
+    },
+    {
+      "name": "Hair colour",
+      "price": 350
+    }
+  ],
+  "barbers": [
+    "Sonu",
+    "Imran",
+    "Vikas"
+  ]
+};
+/* =============================================================== */
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101815;--card:#17221e;--line:#2e3d37;--text:#eef3f0;--muted:#9db0a8;--acc:#6fcfa9;--on:#0c1a15;--sel:#1d342b;--head:#0f3d30;--red:#e8675d;--wa:#25d366;--barbg:#101815f5}
+body.light{--bg:#f3f5f3;--card:#fff;--line:#d5ddd9;--text:#14201c;--muted:#56675f;--acc:#14664c;--on:#fff;--sel:#e2f0ea;--head:#14513f;--red:#b83a30;--barbg:#fffffff5}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Hind,"Hind Siliguri",system-ui,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;line-height:1.45}
+h1,h2,h3,.logo,.kpi b,#total,#done_id{font-family:"Baloo 2","Hind Siliguri",sans-serif}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:13px;color:var(--text);font-size:17px;margin-bottom:10px}
+header{background:var(--head);color:#fff;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;background:repeating-linear-gradient(115deg,#c4342b 0 12px,#fff 12px 22px,#1f4e9c 22px 34px,#fff 34px 44px)}
+.logo{width:46px;height:46px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-size:22px;font-weight:800}
+.langs{display:flex;gap:4px}.langs button{background:none;border:1px solid #ffffff55;color:#fff;border-radius:4px;padding:6px 11px;font-size:14px}
+.langs button.on{background:#fff;color:#14513f;font-weight:600}
+.themeBtn{width:40px;height:40px;border-radius:50%;border:1px solid #8888;background:none;color:inherit;font-size:18px}
+
+body{padding-bottom:130px;max-width:560px;margin:auto}
+header{padding:20px 18px}.hdrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h1{font-size:32px;line-height:1.15}.tag,.hours{opacity:.85}.hours{font-size:14px}.langs{margin-top:12px}
+section{padding:26px 18px 0}h2{font-size:21px;margin-bottom:8px}h2 b{color:var(--red);margin-right:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:15px 6px;border-bottom:1px solid var(--line);font-size:18px;cursor:pointer}
+.opt::before{content:"";width:22px;height:22px;flex:none;border:2px solid var(--muted);border-radius:4px;display:grid;place-items:center;font-weight:700}
+.opt>div:first-child{flex:1;display:flex;gap:10px}.opt>div:first-child::after{content:"";flex:1;border-bottom:2px dotted var(--line);margin-bottom:6px}
+.opt .p{font-weight:600}.opt.on{background:var(--sel)}.opt.on::before{content:"✓";background:var(--acc);border-color:var(--acc);color:var(--on)}
+.row{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.chip{flex:none;min-width:76px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px 14px;text-align:center;font-size:17px;cursor:pointer}
+.chip small{display:block;font-size:13px;opacity:.75}.chip.on{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+.chip.off{opacity:.3;pointer-events:none}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.slots .chip{min-width:0;padding:12px 2px;font-size:16px}
+.chip.busy{opacity:.4;background:none;border-style:dashed;text-decoration:line-through;pointer-events:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--barbg);border-top:1px solid var(--line);padding:10px 18px calc(12px + env(safe-area-inset-bottom))}
+.bar>*{max-width:524px;margin-left:auto;margin-right:auto}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:15px}.sum b{color:var(--text);font-size:24px}
+#book,#done button{display:block;width:100%;border:0;border-radius:6px;padding:14px;font-size:19px;font-weight:600;background:var(--acc);color:var(--on)}
+#done #done_wa{background:var(--wa);color:#062b14}#book:disabled{background:var(--line);color:var(--muted)}
+#done{background:var(--bg)!important;overflow:auto}
+.empty{color:var(--muted);grid-column:1/-1}footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 18px}footer a{color:var(--acc)}
+</style>
+
+</head>
+<body>
+<header>
+  <div class="hdrow"><div class="logo" id="logo"></div><button id="themeBtn" class="themeBtn" title="Theme">☀️</button></div>
+  <h1 id="name"></h1>
+  <div class="tag" id="tag"></div>
+  <div class="hours" id="hours"></div>
+  <div class="langs" id="langs"></div>
+</header>
+
+<section><h2><b>1</b><span data-i18n="step_service">Service chuno</span></h2><div class="grid" id="services"></div></section>
+<section><h2><b>2</b><span data-i18n="step_barber">Barber</span></h2><div class="row" id="barbers"></div></section>
+<section><h2><b>3</b><span data-i18n="step_day">Din</span></h2><div class="row" id="days"></div></section>
+<section><h2><b>4</b><span data-i18n="step_time">Time</span></h2><div class="slots" id="slots"></div></section>
+<section><h2><b>5</b><span data-i18n="step_name">Aapka naam</span></h2><input id="cust" data-i18n-ph="ph_name" placeholder="Jaise: Aman" maxlength="40"></section>
+<section><h2><b>6</b><span data-i18n="step_phone">Phone number</span></h2><input id="phone" inputmode="numeric" data-i18n-ph="ph_phone" placeholder="10 digit number" maxlength="10"></section>
+<footer><span data-i18n="footer_note">Add to Home Screen karo, app ki tarah khulega</span> · <a href="dashboard.html" data-i18n="owner_panel_link">Owner panel</a></footer>
+
+
+
+
+<div id="done" style="display:none;position:fixed;inset:0;background:rgba(15,17,21,.96);z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
+  <div style="font-size:44px">✅</div>
+  <h1 style="font-size:26px;margin:10px 0 4px" data-i18n="done_title">Booking ho gayi!</h1>
+  <div style="color:var(--muted);font-size:16px" data-i18n="done_sub">Salon ko bata diya gaya. Ye apna ID sambhal ke rakho:</div>
+  <div id="done_id" style="font-size:26px;font-weight:800;color:var(--acc);margin:10px 0;letter-spacing:1px"></div>
+  <div id="done_sum" style="color:var(--muted);font-size:15px;margin-bottom:16px"></div>
+  <button id="done_wa" style="max-width:320px;margin-bottom:10px" data-i18n="done_wa">WhatsApp pe bhi bhejo</button>
+  <button id="done_new" style="background:var(--card);color:var(--text);max-width:320px" data-i18n="done_new">Nayi booking</button>
+</div>
+
+<div class="bar">
+  <div class="sum"><span id="sumtxt" data-i18n="step_service">Service chuno</span><b id="total">₹0</b></div>
+  <button id="book" disabled data-i18n="book_btn">Book karo</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+
+/* ---------- i18n: English / Hindi / Bengali ---------- */
+const T={
+_langs:["en","hi","bn"],
+_langName:{en:"EN",hi:"हिंदी",bn:"বাংলা"},
+_wds:{en:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],hi:["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"],bn:["রবি","সোম","মঙ্গল","বুধ","বৃহঃ","শুক্র","শনি"]},
+_wdl:{en:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],hi:["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"],bn:["রবিবার","সোমবার","মঙ্গলবার","বুধবার","বৃহস্পতিবার","শুক্রবার","শনিবার"]},
+step_service:{en:"Choose services",hi:"सर्विस चुनो",bn:"সার্ভিস বাছুন"},
+step_barber:{en:"Barber",hi:"बार्बर",bn:"বার্বার"},
+step_day:{en:"Day",hi:"दिन",bn:"দিন"},
+step_time:{en:"Time",hi:"समय",bn:"সময়"},
+step_name:{en:"Your name",hi:"आपका नाम",bn:"আপনার নাম"},
+step_phone:{en:"Phone number",hi:"फ़ोन नंबर",bn:"ফোন নম্বর"},
+ph_name:{en:"e.g. Aman",hi:"जैसे: अमन",bn:"যেমন: অমন"},
+ph_phone:{en:"10 digit number",hi:"10 अंक का नंबर",bn:"১০ সংখ্যার নম্বর"},
+book_btn:{en:"Book now",hi:"बुक करो",bn:"বুক করো"},
+anyone:{en:"Any barber",hi:"कोई भी",bn:"যে কেউ"},
+today_chip:{en:"Today",hi:"आज",bn:"আজ"},
+tomorrow_chip:{en:"Tomorrow",hi:"कल",bn:"আগামীকাল"},
+slots_done:{en:"Today's slots are over. Pick another day.",hi:"आज के स्लॉट खत्म। दूसरा दिन चुनो।",bn:"আজকের স্লট শেষ। অন্য দিন বাছুন।"},
+  slot_full:{en:"Full",hi:"भरा हुआ",bn:"ভরা"},
+  slot_taken:{en:"This slot was just booked. Pick another slot.",hi:"यह स्लॉट अभी बुक हो गया। दूसरा स्लॉट चुनो।",bn:"এই স্লট এইমাত্র বুক হয়ে গেছে। অন্য স্লট বাছুন।"},
+closed_suffix:{en:"closed",hi:"बंद",bn:"বন্ধ"},
+done_title:{en:"Booking done!",hi:"बुकिंग हो गई!",bn:"বুকিং হয়ে গেছে!"},
+done_sub:{en:"The salon has been told. Keep this ID safe:",hi:"सैलून को बता दिया गया। ये ID संभाल के रखो:",bn:"সেলুনকে জানিয়ে দেওয়া হয়েছে। এই আইডি সাঁচিয়ে রাখুন:"},
+done_wa:{en:"Also send on WhatsApp",hi:"WhatsApp पे भी भेजो",bn:"WhatsApp-এও পাঠাও"},
+done_new:{en:"New booking",hi:"नई बुकिंग",bn:"নতুন বুকিং"},
+footer_note:{en:"Add to Home Screen and it opens like an app",hi:"Add to Home Screen करो, ऐप की तरह खुलेगा",bn:"Add to Home Screen করুন, অ্যাপের মতো খুলবে"},
+owner_panel_link:{en:"Owner panel",hi:"ओनर पैनल",bn:"মালিকের প্যানেল"},
+svc_Haircut:{en:"Haircut",hi:"हेयरकट",bn:"চুল কাটা"},
+svc_Beard_trim:{en:"Beard trim",hi:"बियर्ड ट्रिम",bn:"দাড়ি কাটা"},
+svc_Shave:{en:"Shave",hi:"शेव",bn:"শেভ"},
+svc_Hair___Beard:{en:"Hair + Beard",hi:"बाल + दाढ़ी",bn:"চুল + দাড়ি"},
+svc_Head_massage:{en:"Head massage",hi:"हेड मसाज",bn:"মাথার মালিশ"},
+svc_Hair_colour:{en:"Hair colour",hi:"हेयर कलर",bn:"চুলের রং"},
+tab_today:{en:"Today",hi:"आज",bn:"আজ"},
+tab_book:{en:"Bookings",hi:"बुकिंग",bn:"বুকিং"},
+tab_cust:{en:"Customers",hi:"कस्टमर",bn:"কাস্টমার"},
+tab_rep:{en:"Reports",hi:"रिपोर्ट",bn:"রিপোর্ট"},
+tab_set:{en:"Settings",hi:"सेटिंग",bn:"সেটিং"},
+owner_panel:{en:"Owner Panel",hi:"ओनर पैनल",bn:"মালিকের প্যানেল"},
+unlock:{en:"Unlock",hi:"खोलो",bn:"খুলুন"},
+pin_hint:{en:"Default PIN 1234<br>Change it in Settings",hi:"डिफ़ॉल्ट PIN 1234<br>सेटिंग में बदल सकते हो",bn:"ডিফল্ট PIN 1234<br>সেটিং-এ বদলাতে পারেন"},
+owner_dash:{en:"Owner dashboard",hi:"ओनर डैशबोर्ड",bn:"মালিকের ড্যাশবোর্ড"},
+lock_btn:{en:"Lock",hi:"लॉक",bn:"লক"},
+syncing:{en:"Syncing...",hi:"सिंक हो रहा है...",bn:"সিঙ্ক হচ্ছে..."},
+sync_on:{en:"Auto-sync on",hi:"ऑटो-सिंक चालू",bn:"অটো-সিঙ্ক চালু"},
+sync_fail:{en:"Sync failed, trying again shortly",hi:"सिंक नहीं हुआ, थोड़ी देर में फिर",bn:"সিঙ্ক হয়নি, একটু পরে আবার"},
+kpi_today_bookings:{en:"Today's bookings",hi:"आज की बुकिंग",bn:"আজকের বুকিং"},
+kpi_today_exp:{en:"Expected today",hi:"आज का अनुमान",bn:"আজকের প্রত্যাশা"},
+kpi_month_rev:{en:"This month's revenue",hi:"इस महीने की आय",bn:"এই মাসের আয়"},
+kpi_customers:{en:"Total customers",hi:"कुल कस्टमर",bn:"মোট কাস্টমার"},
+today_schedule:{en:"Today's schedule",hi:"आज का शेड्यूल",bn:"আজকের শিডিউল"},
+empty_today:{en:"No bookings today. Paste WhatsApp messages in the Bookings tab, or add manually.",hi:"आज कोई बुकिंग नहीं। WhatsApp वाली मैसेज बुकिंग टैब में पेस्ट करो, या खुद add करो।",bn:"আজ কোনো বুকিং নেই। WhatsApp-এর মেসেজ বুকিং ট্যাবে পেস্ট করুন, বা নিজে যোগ করুন।"},
+st_new:{en:"New",hi:"नया",bn:"নতুন"},
+st_confirm:{en:"Confirm",hi:"कन्फर्म",bn:"কনফার্ম"},
+st_done:{en:"Done",hi:"हो गया",bn:"হয়েছে"},
+st_cancel:{en:"Cancel",hi:"कैंसिल",bn:"বাতিল"},
+f_today:{en:"Today",hi:"आज",bn:"আজ"},
+f_up:{en:"Upcoming",hi:"आने वाले",bn:"আসন্ন"},
+f_all:{en:"All",hi:"सब",bn:"সব"},
+auto_note:{en:"Auto-sync is on, new bookings appear on their own.",hi:"ऑटो-सिंक चालू है, नई बुकिंग खुद आ जाएगी।",bn:"অটো-সিঙ্ক চালু আছে, নতুন বুকিং নিজেই আসবে।"},
+refresh:{en:"Refresh",hi:"रिफ्रेश",bn:"রিফ্রেশ"},
+imp_title:{en:"Import from WhatsApp",hi:"WhatsApp से इंपोर्ट",bn:"WhatsApp থেকে আনুন"},
+imp_note:{en:"Paste the customer's message here. Name, service, day, time fill in by themselves.",hi:"कस्टमर का भेजा मैसेज यहाँ पेस्ट करो। नाम, सर्विस, दिन, समय सब अपने आप भर जाएगा।",bn:"কাস্টমারের পাঠানো মেসেজ এখানে পেস্ট করুন। নাম, সার্ভিস, দিন, সময় সব নিজেই ভরে যাবে।"},
+imp_btn:{en:"Import",hi:"इंपोर्ट करो",bn:"ইমপোর্ট করুন"},
+man_title:{en:"Manual booking (walk-in)",hi:"मैन्युअल बुकिंग (walk-in)",bn:"নিজে বুকিং (walk-in)"},
+ph_name2:{en:"Name",hi:"नाम",bn:"নাম"},
+ph_phone2:{en:"Phone (optional)",hi:"फ़ोन (optional)",bn:"ফোন (ঐচ্ছিক)"},
+ph_sv:{en:"Services (comma separated)",hi:"सर्विस (comma से)",bn:"সার্ভিস (কমা দিয়ে)"},
+ph_barber:{en:"Barber",hi:"बार्बर",bn:"বার্বার"},
+ph_total:{en:"Total ₹",hi:"कुल ₹",bn:"মোট ₹"},
+add_btn:{en:"Add",hi:"ऐड करो",bn:"যোগ করুন"},
+toast_paste:{en:"Paste a message first",hi:"पहले मैसेज पेस्ट करो",bn:"আগে মেসেজ পেস্ট করুন"},
+toast_imported:{en:"Booking imported",hi:"बुकिंग इंपोर्ट हो गई",bn:"বুকিং ইমপোর্ট হয়েছে"},
+toast_import_fail:{en:"Did not understand the message. Check name/time/date.",hi:"मैसेज समझ नहीं आया। नाम/समय/तारीख़ चेक करो।",bn:"মেসেজ বোঝা গেল না। নাম/সময়/তারিখ দেখুন।"},
+toast_need:{en:"Name and time are required",hi:"नाम और समय ज़रूरी है",bn:"নাম আর সময় দরকার"},
+toast_walkin:{en:"Walk-in added",hi:"वॉक-इन ऐड हो गई",bn:"ওয়াক-ইন যোগ হয়েছে"},
+empty_cust:{en:"No customers yet.",hi:"अभी कोई कस्टमर नहीं।",bn:"এখনো কোনো কাস্টমার নেই।"},
+visits_1:{en:"visit",hi:"बार",bn:"বার"},
+visits_p:{en:"visits",hi:"बार",bn:"বার"},
+word_total:{en:"total",hi:"कुल",bn:"মোট"},
+word_last:{en:"last",hi:"पिछली बार",bn:"শেষ"},
+rep_7d:{en:"Last 7 days · bookings and revenue",hi:"पिछले 7 दिन · बुकिंग और आय",bn:"শেষ ৭ দিন · বুকিং আর আয়"},
+word_bookings:{en:"bookings",hi:"बुकिंग",bn:"বুকিং"},
+word_booking:{en:"booking",hi:"बुकिंग",bn:"বুকিং"},
+word_revenue:{en:"revenue",hi:"आय",bn:"আয়"},
+top_services:{en:"Top services",hi:"टॉप सर्विस",bn:"জনপ্রিয় সার্ভিস"},
+barber_work:{en:"Barber workload",hi:"बार्बर का काम",bn:"বার্বারের কাজ"},
+slot_occ:{en:"Today's slot occupancy",hi:"आज के स्लॉट की भीड़",bn:"আজকের স্লট"},
+no_data:{en:"No data.",hi:"डेटा नहीं।",bn:"ডেটা নেই।"},
+none_today:{en:"Nothing today.",hi:"आज कुछ नहीं।",bn:"আজ কিছু নেই।"},
+repeat_title:{en:"Repeat customers (2+ visits)",hi:"रिपीट कस्टमर (2+ बार)",bn:"রেপিট কাস্টমার (২+ বার)"},
+repeat_sub:{en:"customers who visited 2+ times",hi:"जो कस्टमर 2+ बार आए",bn:"যাঁরা ২+ বার এসেছেন"},
+set_name:{en:"Salon name (dashboard header)",hi:"सैलून का नाम (डैशबोर्ड हेडर)",bn:"সেলুনের নাম (ড্যাশবোর্ড)"},
+save_btn:{en:"Save",hi:"सेव करो",bn:"সেভ করুন"},
+autosync_title:{en:"Auto-sync",hi:"ऑटो-सिंक",bn:"অটো-সিঙ্ক"},
+autosync_note:{en:"Bookings save to the Google Sheet and appear in the dashboard on their own. No pasting needed.",hi:"बुकिंग Google Sheet में सेव हो रही हैं और डैशबोर्ड में खुद आ रही हैं। कुछ पेस्ट करने की ज़रूरत नहीं।",bn:"বুকিং Google Sheet-এ সেভ হচ্ছে আর ড্যাশবোর্ডে নিজেই আসছে। কিছু পেস্ট করতে হবে না।"},
+sync_btn:{en:"Sync now",hi:"अभी सिंक करो",bn:"এখনই সিঙ্ক করুন"},
+pin_title:{en:"Change PIN",hi:"PIN बदलो",bn:"PIN বদলান"},
+ph_newpin:{en:"New PIN",hi:"नया PIN",bn:"নতুন PIN"},
+pin_save:{en:"Save PIN",hi:"PIN सेव करो",bn:"PIN সেভ করুন"},
+backup_title:{en:"Data backup",hi:"डेटा बैकअप",bn:"ডেটা ব্যাকআপ"},
+csv_btn:{en:"CSV download (open in Excel)",hi:"CSV डाउनलोड (Excel में खोलो)",bn:"CSV ডাউনলোড (Excel-এ খুলুন)"},
+json_btn:{en:"Backup download (JSON)",hi:"बैकअप डाउनलोड (JSON)",bn:"ব্যাকআপ ডাউনলোড (JSON)"},
+restore_btn:{en:"Restore backup",hi:"बैकअप वापस लाओ",bn:"ব্যাকআপ ফিরিয়ে আনুন"},
+wipe_btn:{en:"Erase all data",hi:"सारा डेटा मिटाओ",bn:"সব ডেটা মুছুন"},
+appset_title:{en:"App settings",hi:"ऐप की सेटिंग",bn:"অ্যাপের সেটিং"},
+appset_note:{en:"To change the name, timing, services, rates or barbers, edit the CONFIG block at the top of index.html on GitHub, or just ask your assistant.",hi:"नाम, टाइमिंग, सर्विस, रेट या बार्बर बदलने के लिए GitHub पर index.html के ऊपर वाला CONFIG ब्लॉक बदलो, या अपने असिस्टेंट से बोल दो।",bn:"নাম, সময়, সার্ভিস, রেট বা বার্বার বদলাতে GitHub-এ index.html-এর উপরের CONFIG ব্লক বদলান, না হলে আপনার অ্যাসিস্ট্যান্টকে বলুন।"},
+toast_saved:{en:"Saved",hi:"सेव हो गया",bn:"সেভ হয়েছে"},
+toast_pin_short:{en:"Give a 4-6 digit PIN",hi:"4 से 6 अंक का PIN दो",bn:"৪-৬ সংখ্যার PIN দিন"},
+toast_pin_changed:{en:"PIN changed",hi:"PIN बदल गया",bn:"PIN বদলে গেছে"},
+toast_nofile:{en:"Choose a file",hi:"फ़ाइल चुनो",bn:"ফাইল বাছুন"},
+toast_restored:{en:"Restored",hi:"रिस्टोर हो गया",bn:"রিস্টোর হয়েছে"},
+toast_notbackup:{en:"This is not a backup file",hi:"ये बैकअप फ़ाइल नहीं है",bn:"এটা ব্যাকআপ ফাইল নয়"},
+toast_csv:{en:"CSV downloaded",hi:"CSV डाउनलोड हो गई",bn:"CSV ডাউনলোড হয়েছে"},
+toast_wiped:{en:"Data erased",hi:"डेटा मिट गया",bn:"ডেটা মুছে গেছে"},
+toast_wrongpin:{en:"Wrong PIN",hi:"PIN गलत है",bn:"PIN ভুল"},
+confirm_del:{en:"Delete this booking?",hi:"ये बुकिंग डिलीट करनी है?",bn:"এই বুকিং মুছে ফেলবেন?"},
+confirm_wipe1:{en:"Really erase all data? It will not come back.",hi:"सच में सारा डेटा मिटा दूँ? वापस नहीं आएगा।",bn:"সত্যিই সব ডেটা মুছে ফেলবেন? আর ফিরবে না।"},
+confirm_wipe2:{en:"Sure? Take a backup first.",hi:"पक्का? पहले बैकअप ले लो।",bn:"নিশ্চিত? আগে ব্যাকআপ নিন।"}
+};
+let LANG=null;try{LANG=localStorage.getItem("lang")}catch(e){}
+if(!LANG||T._langs.indexOf(LANG)<0){var _nl=(navigator.language||"en").toLowerCase();LANG=_nl.indexOf("bn")===0?"bn":(_nl.indexOf("hi")===0||_nl==="en-in")?"hi":"en"}
+function t(k){var d=T[k];return d?(d[LANG]||d.en):k}
+function wdShort(i){return T._wds[LANG][i]||T._wds.en[i]}
+function wdLong(i){return T._wdl[LANG][i]||T._wdl.en[i]}
+function svcName(n){var d=T["svc_"+String(n).replace(/[^A-Za-z0-9]/g,"_")];return d?(d[LANG]||d.en):n}
+function applyStatic(){document.querySelectorAll("[data-i18n]").forEach(function(e){e.textContent=t(e.getAttribute("data-i18n"))});
+document.querySelectorAll("[data-i18n-html]").forEach(function(e){e.innerHTML=t(e.getAttribute("data-i18n-html"))});
+document.querySelectorAll("[data-i18n-ph]").forEach(function(e){e.placeholder=t(e.getAttribute("data-i18n-ph"))})}
+function renderLangs(){document.querySelectorAll(".langs").forEach(function(box){box.innerHTML="";T._langs.forEach(function(l){var b=document.createElement("button");b.textContent=T._langName[l];if(l===LANG)b.className="on";b.onclick=function(){try{localStorage.setItem("lang",l)}catch(e){}location.reload()};box.appendChild(b)})})}
+try{document.documentElement.lang=LANG}catch(e){}
+/* ---------- end i18n ---------- */
+const S={services:new Set(),barber:"Koi bhi",day:null,time:null};
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const SBKEY="sb_bookings_"+CONFIG.salonId;
+const PREFIX=(CONFIG.salonName.replace(/[^A-Za-z ]/g,"").trim().split(/\s+/).map(w=>w[0]||"").join("").slice(0,3)||"SBK").toUpperCase();
+const toMin=t=>{const[h,m]=t.split(":").map(Number);return h*60+m};
+const fmt=m=>{let h=Math.floor(m/60),mm=String(m%60).padStart(2,"0"),ap=h>=12?"PM":"AM";h=h%12||12;return h+":"+mm+" "+ap};
+
+document.title=CONFIG.salonName+" · Booking";
+$("logo").textContent=CONFIG.salonName.trim()[0]||"S";
+$("name").textContent=CONFIG.salonName;
+$("tag").textContent=CONFIG.tagline;
+$("hours").textContent=fmt(toMin(CONFIG.openTime))+" – "+fmt(toMin(CONFIG.closeTime))+(CONFIG.closedDay?" · "+wdLong(DAYS.indexOf(CONFIG.closedDay))+" "+t("closed_suffix"):"");
+
+CONFIG.services.forEach((s,i)=>{const d=document.createElement("div");d.className="opt";d.innerHTML=`<div>${svcName(s.name)}</div><div class="p">₹${s.price}</div>`;d.onclick=()=>{S.services.has(i)?S.services.delete(i):S.services.add(i);d.classList.toggle("on");update()};$("services").appendChild(d)});
+
+["Koi bhi",...CONFIG.barbers].forEach(b=>{const d=document.createElement("div");d.className="chip"+(b===S.barber?" on":"");d.textContent=(b==="Koi bhi")?t("anyone"):b;d.onclick=()=>{S.barber=b;[...$("barbers").children].forEach(c=>c.classList.remove("on"));d.classList.add("on");update()};$("barbers").appendChild(d)});
+
+const today=new Date();today.setHours(0,0,0,0);
+for(let i=0;i<7;i++){const dt=new Date(today);dt.setDate(today.getDate()+i);const closed=DAYS[dt.getDay()]===CONFIG.closedDay;
+  const d=document.createElement("div");d.className="chip"+(closed?" off":"");
+  d.innerHTML=`<small>${i===0?t("today_chip"):i===1?t("tomorrow_chip"):wdShort(dt.getDay())}</small>${dt.getDate()} ${dt.toLocaleString("en-IN",{month:"short"})}`;
+  d.onclick=()=>{S.day=dt;S.time=null;[...$("days").children].forEach(c=>c.classList.remove("on"));d.classList.add("on");renderSlots();update();loadBusy()};
+  $("days").appendChild(d);
+  if(!S.day&&!closed){S.day=dt;d.classList.add("on")}}
+
+function renderSlots(){const box=$("slots");box.innerHTML="";if(!S.day)return;
+  const now=new Date(),isToday=S.day.getTime()===today.getTime(),nowMin=now.getHours()*60+now.getMinutes()+15;let n=0;
+  const dk=dkeyOf(S.day),busySet=BUSY[dk]||new Set();
+  for(let m=toMin(CONFIG.openTime);m+CONFIG.slotMinutes<=toMin(CONFIG.closeTime);m+=CONFIG.slotMinutes){
+    if(isToday&&m<nowMin)continue;n++;
+    const tm=fmt(m),full=busySet.has(m);
+    const d=document.createElement("div");d.className="chip"+(full?" busy":"");d.textContent=tm+(full?" · "+t("slot_full"):"");
+    if(!full){if(S.time===tm)d.classList.add("on");d.onclick=()=>{S.time=tm;[...box.children].forEach(c=>c.classList.remove("on"));d.classList.add("on");update()}}box.appendChild(d)}
+  if(!n)box.innerHTML='<div class="empty">'+t("slots_done")+'</div>'}
+/* --- slot busy: same slot double booking block --- */
+const BUSY={};
+function dkeyOf(dt){return dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0")}
+function dkey(v){v=String(v||"").trim();const m=v.match(/^(\d{4}-\d{2}-\d{2})/);if(m)return m[1];const d=new Date(v);if(isNaN(d))return"";const om=v.match(/GMT([+-])(\d{2})(\d{2})/)||v.match(/([+-])(\d{2}):?(\d{2})/);if(om){const s=om[1]==="-"?-1:1;const sh=new Date(d.getTime()+s*((+om[2])*60+ +om[3])*60000);return sh.getUTCFullYear()+"-"+String(sh.getUTCMonth()+1).padStart(2,"0")+"-"+String(sh.getUTCDate()).padStart(2,"0")}return dkeyOf(d)}
+function tmin(v){v=String(v||"").trim().toUpperCase().replace(/\s+/g," ");const m=v.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);if(m){let h=+m[1]%12;if(m[3]==="PM")h+=12;return h*60+ +m[2]}if(v.indexOf("T")>-1||v.indexOf("GMT")>-1){const d=new Date(v);if(!isNaN(d)){let mins=(d.getUTCHours()*60+d.getUTCMinutes()+330)%1440;mins=Math.round(mins/30)*30;return mins%1440}}return -1}
+function loadBusy(){if(!CONFIG.syncUrl||window.self!==window.top)return;
+  fetch(CONFIG.syncUrl+"?salon="+encodeURIComponent(CONFIG.salonId)).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;
+    const mm={};(j.bookings||[]).forEach(r=>{if(String(r.status||"new").trim().toLowerCase()==="cancel")return;const d=dkey(r.date),mn=tmin(r.time);if(!d||mn<0)return;(mm[d]=mm[d]||new Set()).add(mn)});
+    for(const k in BUSY)delete BUSY[k];for(const k in mm)BUSY[k]=mm[k];
+    if(S.day){const bs=BUSY[dkeyOf(S.day)]||new Set();if(S.time&&bs.has(tmin(S.time))){S.time=null;update()}}
+    if(S.day)renderSlots()}).catch(()=>{})}
+setInterval(loadBusy,30000);
+function takenNote(){loadBusy();try{let e=document.getElementById("busy_toast");if(!e){e=document.createElement("div");e.id="busy_toast";e.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:90px;max-width:88vw;background:#3a1a12;color:#ffd9cf;padding:12px 16px;border-radius:12px;font-size:15px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.4)";document.body.appendChild(e)}e.textContent=t("slot_taken");e.style.display="block";clearTimeout(e._h);e._h=setTimeout(()=>{e.style.display="none"},3500)}catch(err){}S.time=null;update()}
+/* --- end slot busy --- */
+
+loadBusy();
+renderSlots();
+
+$("phone").oninput=()=>{$("phone").value=$("phone").value.replace(/\D/g,"").slice(0,10);update()};
+
+try{const past=JSON.parse(localStorage.getItem(SBKEY)||"[]").pop();
+if(past){if(past.name)$("cust").value=past.name;if(past.phone)$("phone").value=String(past.phone).slice(-10)}}catch(e){}
+
+function update(){const sv=[...S.services].map(i=>CONFIG.services[i]);const total=sv.reduce((a,s)=>a+s.price,0);
+  const phoneOk=/^\d{10}$/.test($("phone").value.trim());
+  $("total").textContent="₹"+total;
+  $("sumtxt").textContent=sv.length?(sv.map(s=>svcName(s.name)).join(", ")+(S.time?" · "+S.time:"")):t("step_service");
+  $("book").disabled=!(sv.length&&S.day&&S.time&&$("cust").value.trim()&&phoneOk)}
+
+$("book").onclick=()=>{const sv=[...S.services].map(i=>CONFIG.services[i]);const total=sv.reduce((a,s)=>a+s.price,0);
+  const day=S.day.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});
+  const iso=S.day.getFullYear()+"-"+String(S.day.getMonth()+1).padStart(2,"0")+"-"+String(S.day.getDate()).padStart(2,"0");
+  const bid=PREFIX+"-"+String(1000+Math.floor(Math.random()*9000));
+  const bmn=tmin(S.time);
+  if(bmn<0||(BUSY[iso]||new Set()).has(bmn)){takenNote();return}
+  const msg=`Namaste! Booking request:\n\nBooking ID: ${bid}\nNaam: ${$("cust").value.trim()}\nPhone: ${$("phone").value.trim()}\nService: ${sv.map(s=>s.name).join(", ")}\nBarber: ${S.barber}\nDin: ${day}\nDate: ${iso}\nTime: ${S.time}\nTotal: ₹${total}\n\nPlease confirm karein.`;
+  const b={id:bid,name:$("cust").value.trim(),phone:$("phone").value.trim(),services:sv.map(s=>s.name),barber:S.barber,date:iso,time:S.time,total:total,status:"new",source:"app",created:Date.now()};
+  try{const list=JSON.parse(localStorage.getItem(SBKEY)||"[]");list.push(b);localStorage.setItem(SBKEY,JSON.stringify(list))}catch(e){}
+  (BUSY[iso]=BUSY[iso]||new Set()).add(bmn);
+  syncSend(b,msg);
+  showDone(b,msg)};
+
+function syncSend(b,msg){
+  if(!CONFIG.syncUrl||window.self!==window.top)return;
+  try{fetch(CONFIG.syncUrl,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({action:"add",salon:CONFIG.salonId},b))}).catch(()=>{})}catch(e){}}
+
+function showDone(b,msg){
+  const d=$("done");
+  $("done_id").textContent=b.id;
+  $("done_sum").textContent=b.services.map(s=>svcName(s)).join(", ")+" · "+b.date+" · "+b.time+" · ₹"+b.total;
+  $("done_wa").onclick=()=>{location.href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg)};
+  $("done_new").onclick=()=>{d.style.display="none";S.services.clear();S.time=null;renderSlots();document.querySelectorAll(".opt").forEach(x=>x.classList.remove("on"));update()};
+  d.style.display="flex"};
+update();applyStatic();renderLangs();
+</script><script>
+function applyTheme(t){document.body.classList.toggle("light",t==="light");document.querySelectorAll(".themeBtn").forEach(function(b){b.textContent=t==="light"?"\ud83c\udf19":"\u2600\ufe0f"});try{localStorage.setItem("theme",t)}catch(e){}}
+(function(){var t=null;try{t=localStorage.getItem("theme")}catch(e){}if(!t)t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";applyTheme(t)})();
+document.addEventListener("click",function(e){var b=e.target.closest(".themeBtn");if(!b)return;applyTheme(document.body.classList.contains("light")?"dark":"light")});
+</script>
+<script id="adv-i">
+(()=>{const L=(e,h,b)=>({en:e,hi:h,bn:b}[LANG]||e);
+const mk=(tag,id,txt)=>{const o=$(id);if(o)o.remove();const e=document.createElement(tag);e.id=id;e.textContent=txt;return e};
+const css="display:block;width:100%;border:1px solid var(--acc);border-radius:6px;padding:12px;background:none;color:var(--text);font-size:16px";
+const base=renderSlots;
+renderSlots=function(){base();const box=$("slots");let last="";[...box.querySelectorAll(".chip")].forEach(c=>{const m=tmin(c.textContent.split(" · ")[0]),g=m<720?L("Morning","सुबह","সকাল"):m<1020?L("Afternoon","दोपहर","দুপুর"):L("Evening","शाम","সন্ধ্যা");
+ if(g!==last){const h=document.createElement("div");h.textContent=g;h.style.cssText="grid-column:1/-1;color:var(--muted);margin-top:6px";box.insertBefore(h,c);last=g}})};renderSlots();
+let p;try{p=JSON.parse(localStorage.getItem(SBKEY)||"[]").pop()}catch(e){}
+const r=mk("button","again",L("Book the same as last time","पिछली बार जैसा बुक करो","আগের বারের মতো বুক করুন"));
+if(p){r.style.cssText=css+";margin-top:18px";$("services").before(r);r.onclick=()=>{CONFIG.services.forEach((s,i)=>{const o=$("services").children[i];if((p.services||[]).includes(s.name)!==o.classList.contains("on"))o.click()});const c=$("barbers").children[["Koi bhi",...CONFIG.barbers].indexOf(p.barber)];if(c)c.click()}}
+const done=showDone,cal=mk("button","cal",L("Add to calendar","कैलेंडर में जोड़ो","ক্যালেন্ডারে যোগ করুন"));cal.style.cssText=css+";max-width:320px;margin-top:10px";$("done").appendChild(cal);
+showDone=function(b,msg){done(b,msg);cal.onclick=()=>{const f=m=>b.date.replace(/-/g,"")+"T"+String(Math.floor(m/60)).padStart(2,"0")+String(m%60).padStart(2,"0")+"00",s=tmin(b.time);
+ const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//salon//EN","BEGIN:VEVENT","UID:"+b.id,"DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d+/g,""),"DTSTART:"+f(s),"DTEND:"+f(s+CONFIG.slotMinutes),"SUMMARY:"+CONFIG.salonName,"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+CONFIG.salonName,"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="booking.ics";a.click()}}})();
+</script>
+</body></html>
